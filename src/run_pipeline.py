@@ -17,11 +17,14 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
+# Track pipeline stages
+successful_stages = []
+failed_stages = []
+
 
 def run_step(script_name):
     logger.info("Starting stage: %s", script_name)
 
-    # Record start time
     start_time = time.perf_counter()
 
     try:
@@ -32,8 +35,9 @@ def run_step(script_name):
             text=True
         )
 
-        # Calculate execution time
         execution_time = time.perf_counter() - start_time
+
+        successful_stages.append(script_name)
 
         logger.info(
             "Completed stage: %s | Execution time: %.2f seconds",
@@ -46,6 +50,8 @@ def run_step(script_name):
 
     except subprocess.CalledProcessError as error:
         execution_time = time.perf_counter() - start_time
+
+        failed_stages.append(script_name)
 
         logger.error(
             "Failed stage: %s | Failed after: %.2f seconds",
@@ -71,18 +77,29 @@ def main():
 
         total_time = time.perf_counter() - pipeline_start
 
-        logger.info(
-            "========== PIPELINE COMPLETED | Total execution time: %.2f seconds ==========",
-            total_time
-        )
+        logger.info("========== PIPELINE EXECUTION SUMMARY ==========")
+        logger.info("Total stages: %d", len(successful_stages) + len(failed_stages))
+        logger.info("Successful stages: %d", len(successful_stages))
+        logger.info("Failed stages: %d", len(failed_stages))
+        logger.info("Total execution time: %.2f seconds", total_time)
+
+        logger.info("Successful stage details: %s", successful_stages)
+        logger.info("Failed stage details: %s", failed_stages)
+
+        logger.info("========== PIPELINE COMPLETED ==========")
 
     except Exception:
         total_time = time.perf_counter() - pipeline_start
 
-        logger.exception(
-            "PIPELINE FAILED | Total execution time: %.2f seconds",
-            total_time
-        )
+        logger.exception("PIPELINE FAILED")
+
+        logger.info("========== PIPELINE EXECUTION SUMMARY ==========")
+        logger.info("Total stages attempted: %d", len(successful_stages) + len(failed_stages))
+        logger.info("Successful stages: %d", len(successful_stages))
+        logger.info("Failed stages: %d", len(failed_stages))
+        logger.info("Total execution time: %.2f seconds", total_time)
+        logger.info("Successful stage details: %s", successful_stages)
+        logger.info("Failed stage details: %s", failed_stages)
 
         sys.exit(1)
 
