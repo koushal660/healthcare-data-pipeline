@@ -1,4 +1,5 @@
 
+import time
 import logging
 import subprocess
 import sys
@@ -16,8 +17,12 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
+
 def run_step(script_name):
     logger.info("Starting stage: %s", script_name)
+
+    # Record start time
+    start_time = time.perf_counter()
 
     try:
         result = subprocess.run(
@@ -27,18 +32,34 @@ def run_step(script_name):
             text=True
         )
 
-        logger.info("Completed stage: %s", script_name)
+        # Calculate execution time
+        execution_time = time.perf_counter() - start_time
+
+        logger.info(
+            "Completed stage: %s | Execution time: %.2f seconds",
+            script_name,
+            execution_time
+        )
 
         if result.stdout:
             logger.info(result.stdout.strip())
 
     except subprocess.CalledProcessError as error:
-        logger.error("Failed stage: %s", script_name)
+        execution_time = time.perf_counter() - start_time
+
+        logger.error(
+            "Failed stage: %s | Failed after: %.2f seconds",
+            script_name,
+            execution_time
+        )
+
         logger.error(error.stderr)
         raise
 
 
 def main():
+    pipeline_start = time.perf_counter()
+
     logger.info("========== PIPELINE STARTED ==========")
 
     try:
@@ -48,10 +69,21 @@ def main():
         run_step("src/load_to_database.py")
         run_step("src/validate_database.py")
 
-        logger.info("========== PIPELINE COMPLETED ==========")
+        total_time = time.perf_counter() - pipeline_start
+
+        logger.info(
+            "========== PIPELINE COMPLETED | Total execution time: %.2f seconds ==========",
+            total_time
+        )
 
     except Exception:
-        logger.exception("PIPELINE FAILED")
+        total_time = time.perf_counter() - pipeline_start
+
+        logger.exception(
+            "PIPELINE FAILED | Total execution time: %.2f seconds",
+            total_time
+        )
+
         sys.exit(1)
 
 
