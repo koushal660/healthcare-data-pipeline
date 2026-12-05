@@ -1,0 +1,4 @@
+patient_id,encounter_id,age,department,diagnosis,treatment_cost,length_of_stay,insurance_provider,discharge_status,rejection_reason
+P0006,E0006,,Neurology,Cardiac Disease,3190.12,7,Aetna,Under Observation,Missing required field
+P0013,E0013,19.0,Emergency,Cardiac Disease,,13,Aetna,Under Observation,Missing required field
+P0021,E0021,76.0,,Hypertension,10440.7,5,Cigna,Transferred,Missing required field
